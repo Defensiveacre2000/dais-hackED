@@ -111,6 +111,8 @@ window.SITE = {
   contact: {
     email: "dais.hack.ed@gmail.com",
     emailPendingText: "Contact email coming soon",
-    instagram: "#"
+    instagram: "#",
+    // Terms and conditions PDF (Google Drive, anyone with the link can view)
+    termsUrl: "https://drive.google.com/file/d/1ZROCOkK9x6z7Xe0ZcH8ya7IScNPP0zDm/view"
   }
 };

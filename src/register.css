@@ -30,4 +30,7 @@
 .rg-copied{color:#7fb4ff;font-weight:600}
 .rg-audience{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--muted)}
 .rg-textlink{color:var(--accent-text);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.rg-terms{margin-top:6px;font-size:.62rem;line-height:1.4;letter-spacing:.02em}
+.rg-terms__link{color:var(--muted);text-decoration:underline;text-underline-offset:2px;opacity:.85}
+.rg-terms__link:hover,.rg-terms__link:focus-visible{color:var(--accent-text);opacity:1}
 .rg-insta{color:var(--accent-text);min-height:44px;display:inline-flex;align-items:center}

@@ -65,3 +65,9 @@ build.py        assembles src/ into dist/ (dist/site = what gets published)
 _versions/      earlier designs kept for reference (src-v1-full = long version, src-v2-clean = light blue version)
 docs/, reviews/ the original brief, meeting notes and design reviews
 ```
+
+## Terms and conditions page
+
+- The page lives at `/terms/` (https://dais-hacked.netlify.app/terms/). Its source is `src/terms/terms.html`; the downloadable PDF sits beside it in `src/terms/`.
+- To change a clause, edit its `<p class="tc-cl">` line in `src/terms/terms.html`. To replace the PDF, swap the file in `src/terms/` (keep the same file name, or update the "Download PDF" link).
+- The small "Terms and conditions apply" link under the contact details in the register panel opens this page in a new tab.

@@ -393,6 +393,7 @@ def write_site(index_html: str, site: dict | None) -> None:
             warn(f"dist/site: assets/{name} is referenced but does not exist")
     index_html = self_host_fonts(index_html)
     (SITE_DIR / "index.html").write_text(index_html, encoding="utf-8")
+    write_terms()
     url = str(site_get(site, "siteUrl", "") or "").rstrip("/")
     (SITE_DIR / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: {url}/sitemap.xml\n" if url else ""),
                                          encoding="utf-8")
@@ -400,7 +401,40 @@ def write_site(index_html: str, site: dict | None) -> None:
         (SITE_DIR / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f"<url><loc>{html.escape(url)}/</loc></url></urlset>\n", encoding="utf-8")
+            f"<url><loc>{html.escape(url)}/</loc></url>"
+            + (f"<url><loc>{html.escape(url)}/terms/</loc></url>" if (SITE_DIR / "terms").is_dir() else "")
+            + "</urlset>\n", encoding="utf-8")
+
+
+TERMS_SRC = ROOT / "src" / "terms"
+
+
+def write_terms() -> None:
+    """dist/site/terms/: the Terms and Conditions page (src/terms/terms.html) and its PDF.
+    Linked from the small "Terms and conditions apply" line in the register panel."""
+    page = TERMS_SRC / "terms.html"
+    if not page.is_file():
+        return
+    out = SITE_DIR / "terms"
+    out.mkdir(parents=True, exist_ok=True)
+    text = page.read_text(encoding="utf-8")
+    fonts_dir = SITE_DIR / "assets" / "fonts"
+    if fonts_dir.is_dir():
+        faces = []
+        for family, slug, weight in FONT_FACES:
+            faces.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:{weight};font-display:swap;"
+                         f"src:url(../assets/fonts/{slug}-latin.woff2) format('woff2');unicode-range:{LATIN_RANGE}}}")
+        fonts = "<style>" + "\n".join(faces) + "</style>"
+    else:
+        fonts = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..800'
+                 '&amp;family=Manrope:wght@400..800&amp;display=swap">')
+    text = text.replace("<!--@FONTS-->", fonts)
+    (out / "index.html").write_text(text, encoding="utf-8")
+    for pdf in TERMS_SRC.glob("*.pdf"):
+        shutil.copy2(pdf, out / pdf.name)
+    for ref in re.findall(r'(?:src|href)="\.\./assets/([^"]+)"', text):
+        if not (SITE_DIR / "assets" / ref).is_file():
+            warn(f"terms page: ../assets/{ref} is referenced but not in dist/site/assets")
 
 
 # ---------------------------------------------------------------- checks
